@@ -1,8 +1,10 @@
-# Build context = repository root (HF Docker Space)
+# Build context = repository root
+# Works on Render (Docker) and local `docker run`
 FROM python:3.10-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1
+# Render injects PORT at runtime; default for local/HF-style runs
 ENV PORT=7860
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -22,4 +24,4 @@ COPY assets /app/assets
 
 WORKDIR /app/space
 EXPOSE 7860
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]
+CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT:-7860}"]

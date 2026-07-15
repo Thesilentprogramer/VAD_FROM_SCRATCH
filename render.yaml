@@ -1,0 +1,17 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Dashboard: New → Blueprint → connect this GitHub repo
+services:
+  - type: web
+    name: vad-from-scratch
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      # Optional: Hub repo that hosts best_cnn_transformer.pt
+      - key: VAD_HF_MODEL_ID
+        sync: false
+      # Only needed if the Hub model repo is private
+      - key: HF_TOKEN
+        sync: false

@@ -1,4 +1,4 @@
-"""FastAPI app for Hugging Face Docker Space."""
+"""FastAPI app for VAD demo (Render Docker / local)."""
 
 from __future__ import annotations
 

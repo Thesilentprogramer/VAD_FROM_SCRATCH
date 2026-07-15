@@ -48,7 +48,7 @@ from huggingface_hub import hf_hub_download
 path = hf_hub_download("{args.repo_id}", "best_cnn_transformer.pt")
 ```
 
-Set Space env `VAD_HF_MODEL_ID={args.repo_id}`.
+Set Render env `VAD_HF_MODEL_ID={args.repo_id}` (or local Docker `-e`).
 """
     api.upload_file(
         path_or_fileobj=card.encode(),

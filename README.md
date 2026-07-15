@@ -1,33 +1,20 @@
----
-title: VAD From Scratch
-emoji: 🎙️
-colorFrom: green
-colorTo: gray
-sdk: docker
-app_port: 7860
-pinned: false
-license: mit
-short_description: CNN+Transformer Voice Activity Detection from scratch
----
-
 # VAD From Scratch
 
-End-to-end **Voice Activity Detection** built from scratch: features, FSM post-processing, CNN+Transformer trained on **Colab TPU v5e-1**, and a **Hugging Face Docker CPU Space** with custom HTML/CSS/JS.
+End-to-end **Voice Activity Detection** built from scratch: features, FSM post-processing, CNN+Transformer trained on **Colab TPU v5e-1**, and a **FastAPI** demo (custom HTML/CSS/JS) deployable on **Render** (Docker).
 
-> Outcome: *Built a CNN+Transformer VAD from scratch, trained on LibriSpeech + MUSAN with on-the-fly SNR augmentation on Colab TPU. Benchmarked against Silero and WebRTC. Shipped on Hugging Face Spaces.*
+> Outcome: *Built a CNN+Transformer VAD from scratch, trained on LibriSpeech + MUSAN with on-the-fly SNR augmentation on Colab TPU. Benchmarked against Silero and WebRTC. Shipped on Render.*
 
 ## Live demo
 
 ![demo](assets/demo.gif)
 
-**Space URL:** `https://huggingface.co/spaces/<you>/vad-from-scratch`  
-(Create a Docker Space from this repo; set env `VAD_HF_MODEL_ID=<you>/vad-cnn-transformer` after pushing weights.)
+**App URL:** your Render service URL after deploy (see below).
 
 ## Versions
 
 | Tag | What |
 |---|---|
-| `v1-threshold` | Energy+ZCR VAD + Space (upload) |
+| `v1-threshold` | Energy+ZCR VAD + upload UI |
 | `v2-cnn-transformer` | TPU-trained model + Hub weights + model toggle + live mic |
 | `v3-benchmark` | LibriParty numbers, SNR curves, notebooks polish |
 
@@ -51,21 +38,43 @@ Audio → frame (25ms/10ms) → features → model → FSM → SPEECH/SILENCE
 | Datasets + all checkpoints | Google Drive |
 | Released `.pt` | Hugging Face Hub |
 | Train | Colab **TPU v5e-1** · Lightning + torch_xla · Trackio |
-| Demo | HF Docker **CPU** Space |
+| Demo | **Render** Docker web service (CPU) |
 
-## Quick start — local Space
+## Deploy on Render (Docker)
+
+Repo already includes `Dockerfile` + `render.yaml`.
+
+1. Push this repo to GitHub (already: `Thesilentprogramer/VAD_FROM_SCRATCH`).
+2. [Render Dashboard](https://dashboard.render.com) → **New** → **Blueprint** → connect the repo  
+   **or** **New** → **Web Service** → Docker → pick the repo (uses root `Dockerfile`).
+3. Set environment variables (optional until weights are published):
+
+   | Key | Example | Notes |
+   |---|---|---|
+   | `VAD_HF_MODEL_ID` | `ultimatememer/vad-cnn-transformer` | Hub repo containing `best_cnn_transformer.pt` |
+   | `HF_TOKEN` | `hf_…` | Only if that Hub repo is private |
+
+4. Deploy. Health check: `GET /api/health`.
+
+**Notes**
+- Free Render web services **spin down** after idle time; first request after sleep can be slow.
+- Docker image installs PyTorch CPU — first build can take several minutes.
+- Do **not** commit `.env` or `.pt` files (already gitignored).
+
+### Local Docker (same image as Render)
+
+```bash
+docker build -t vad-space -f Dockerfile .
+docker run -p 7860:7860 -e VAD_HF_MODEL_ID=<you>/vad-cnn-transformer vad-space
+# open http://localhost:7860
+```
+
+## Quick start — local (no Docker)
 
 ```bash
 pip install -r space/requirements.txt
 cd space && uvicorn app:app --reload --port 7860
 # open http://localhost:7860
-```
-
-Or Docker (from repo root):
-
-```bash
-docker build -t vad-space -f Dockerfile .
-docker run -p 7860:7860 vad-space
 ```
 
 ## Train on Colab TPU
@@ -91,7 +100,7 @@ python scripts/push_weights_to_hub.py \
   --repo-id <you>/vad-cnn-transformer
 ```
 
-6. Set Space env `VAD_HF_MODEL_ID=<you>/vad-cnn-transformer`
+6. Set Render env `VAD_HF_MODEL_ID=<you>/vad-cnn-transformer` and redeploy (or restart).
 
 ## Project layout
 
@@ -101,6 +110,8 @@ space/         # FastAPI + static UI
 notebooks/     # Colab setup + EDA
 configs/       # default.yaml
 assets/        # benchmark_results.json
+Dockerfile     # Render / local container
+render.yaml    # Render Blueprint
 ```
 
 ## Benchmark (placeholder until LibriParty run)
