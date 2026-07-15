@@ -79,6 +79,20 @@ def health():
     }
 
 
+@app.get("/api/sample")
+def sample_audio():
+    """Serve a bundled demo WAV for one-click testing."""
+    candidates = [
+        REPO_ROOT / "assets" / "samples" / "demo_speech.wav",
+        ROOT / "assets" / "samples" / "demo_speech.wav",
+        REPO_ROOT / "assets" / "demo_speech.wav",
+    ]
+    for path in candidates:
+        if path.exists():
+            return FileResponse(path, media_type="audio/wav", filename="demo_speech.wav")
+    return JSONResponse({"error": "Sample WAV missing. Restart server after setup."}, status_code=404)
+
+
 @app.get("/api/benchmark")
 def benchmark():
     path = ASSETS_DIR / "benchmark_results.json"

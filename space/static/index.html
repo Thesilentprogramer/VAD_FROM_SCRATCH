@@ -47,6 +47,7 @@
       <div id="uploadBox" class="upload-box">
         <input type="file" id="file" accept="audio/*,.wav,.flac,.mp3,.ogg" />
         <p>Drop audio or browse</p>
+        <button id="sampleBtn" type="button" class="secondary">Try sample</button>
       </div>
 
       <div id="micBox" class="mic-box hidden">
@@ -122,6 +123,15 @@
     <a href="https://github.com/" target="_blank" rel="noreferrer">GitHub</a>
     · Built for Hugging Face Spaces · Colab TPU train · Drive storage
   </footer>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=3"></script>
+  <script>
+    // Fallback if /static/app.js fails to execute
+    setTimeout(function () {
+      var s = document.getElementById("status");
+      if (s && s.textContent === "Ready") {
+        s.textContent = "UI script did not boot — hard-refresh (Cmd+Shift+R)";
+      }
+    }, 1500);
+  </script>
 </body>
 </html>
