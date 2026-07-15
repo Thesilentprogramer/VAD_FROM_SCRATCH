@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VAD From Scratch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark">VAD</span>
+      <div>
+        <h1>From Scratch</h1>
+        <p class="tag">CNN + Transformer · HF Docker Space · CPU</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="live">Live</button>
+      <button class="tab" data-tab="analysis">Analysis</button>
+      <button class="tab" data-tab="benchmark">Benchmark</button>
+    </nav>
+  </header>
+
+  <main>
+    <aside class="controls">
+      <label>Model
+        <select id="model">
+          <option value="threshold">Energy threshold</option>
+          <option value="cnn_transformer">CNN + Transformer</option>
+          <option value="webrtc">WebRTC VAD</option>
+          <option value="silero">Silero VAD</option>
+        </select>
+      </label>
+
+      <label>Input
+        <select id="inputMode">
+          <option value="upload">Upload file</option>
+          <option value="mic">Live mic</option>
+        </select>
+      </label>
+
+      <div id="uploadBox" class="upload-box">
+        <input type="file" id="file" accept="audio/*,.wav,.flac,.mp3,.ogg" />
+        <p>Drop audio or browse</p>
+      </div>
+
+      <div id="micBox" class="mic-box hidden">
+        <button id="micBtn" type="button">Start mic</button>
+        <p class="hint">Streams ~1s chunks to /api/infer_chunk</p>
+      </div>
+
+      <fieldset>
+        <legend>FSM</legend>
+        <label>Onset <span id="onsetVal">0.50</span>
+          <input type="range" id="onset" min="0.3" max="0.7" step="0.01" value="0.5" />
+        </label>
+        <label>Offset <span id="offsetVal">0.35</span>
+          <input type="range" id="offset" min="0.2" max="0.5" step="0.01" value="0.35" />
+        </label>
+        <label>Hangover frames <span id="hangVal">10</span>
+          <input type="range" id="hangover" min="5" max="20" step="1" value="10" />
+        </label>
+      </fieldset>
+
+      <label class="check">
+        <input type="checkbox" id="showPipeline" checked /> Show pipeline stages
+      </label>
+
+      <button id="runBtn" class="primary" type="button">Run VAD</button>
+      <p id="status" class="status">Ready</p>
+    </aside>
+
+    <section class="panel" id="panel-live">
+      <div class="decision" id="decision">SILENCE</div>
+      <div class="charts">
+        <canvas id="waveCanvas" height="120"></canvas>
+        <canvas id="probCanvas" height="120"></canvas>
+      </div>
+      <div class="pipeline" id="pipeline">
+        <div class="stage" data-k="raw_audio"><span>1 Raw</span><small id="s-raw">—</small></div>
+        <div class="stage" data-k="framing"><span>2 Frame</span><small id="s-frame">—</small></div>
+        <div class="stage" data-k="features"><span>3 Features</span><small id="s-feat">—</small></div>
+        <div class="stage" data-k="model"><span>4 Model</span><small id="s-model">—</small></div>
+        <div class="stage" data-k="fsm"><span>5 FSM</span><small id="s-fsm">—</small></div>
+        <div class="stage" data-k="output"><span>6 Out</span><small id="s-out">—</small></div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="panel-analysis">
+      <div class="stats" id="stats"></div>
+      <canvas id="analysisWave" height="160"></canvas>
+      <div class="table-wrap">
+        <table id="segTable">
+          <thead><tr><th>#</th><th>Start</th><th>End</th><th>Duration</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="panel-benchmark">
+      <div class="table-wrap">
+        <table id="benchTable">
+          <thead>
+            <tr>
+              <th>Model</th><th>F1</th><th>Precision</th><th>Recall</th><th>DER</th><th>Size</th><th>Latency</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <canvas id="snrCanvas" height="220"></canvas>
+      <p class="hint" id="benchNote"></p>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://github.com/" target="_blank" rel="noreferrer">GitHub</a>
+    · Built for Hugging Face Spaces · Colab TPU train · Drive storage
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

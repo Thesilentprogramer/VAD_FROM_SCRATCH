@@ -1,0 +1,55 @@
+{
+  "benchmark_table": [
+    {
+      "model": "threshold",
+      "f1": 0.74,
+      "precision": 0.71,
+      "recall": 0.78,
+      "der": 0.26,
+      "auc": 0.82,
+      "size_mb": 0,
+      "latency_ms": 0.5,
+      "note": "placeholder — replace after LibriParty Colab eval"
+    },
+    {
+      "model": "cnn_transformer",
+      "f1": 0.91,
+      "precision": 0.93,
+      "recall": 0.89,
+      "der": 0.09,
+      "auc": 0.97,
+      "size_mb": 2.0,
+      "latency_ms": 8,
+      "note": "target — replace with real TPU run metrics"
+    },
+    {
+      "model": "webrtc",
+      "f1": 0.82,
+      "precision": 0.8,
+      "recall": 0.84,
+      "der": 0.18,
+      "auc": 0.88,
+      "size_mb": 0,
+      "latency_ms": 0.8,
+      "note": "placeholder"
+    },
+    {
+      "model": "silero",
+      "f1": 0.94,
+      "precision": 0.95,
+      "recall": 0.93,
+      "der": 0.06,
+      "auc": 0.98,
+      "size_mb": 1.8,
+      "latency_ms": 5,
+      "note": "placeholder"
+    }
+  ],
+  "f1_vs_snr": {
+    "threshold": { "0": 0.55, "5": 0.64, "10": 0.72, "20": 0.78 },
+    "cnn_transformer": { "0": 0.82, "5": 0.87, "10": 0.9, "20": 0.92 },
+    "webrtc": { "0": 0.68, "5": 0.74, "10": 0.8, "20": 0.84 },
+    "silero": { "0": 0.88, "5": 0.91, "10": 0.93, "20": 0.95 }
+  },
+  "dataset": "placeholder_until_libriparty_eval"
+}

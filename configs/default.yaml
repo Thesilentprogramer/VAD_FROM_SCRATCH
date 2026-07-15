@@ -1,0 +1,49 @@
+audio:
+  sample_rate: 16000
+  frame_len: 400
+  hop_len: 160
+  n_mels: 40
+  n_mfcc: 13
+  clip_duration: 3.0
+
+model:
+  cnn_channels: [64, 128, 128]
+  d_model: 128
+  nhead: 4
+  transformer_layers: 2
+  dim_feedforward: 256
+  dropout: 0.2
+  fc_hidden: 64
+
+train:
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  max_epochs: 20
+  early_stopping_patience: 5
+  pos_weight: 1.5
+  gradient_clip: 1.0
+  accelerator: tpu
+  devices: 1
+
+dataset:
+  snr_min: 0
+  snr_max: 20
+  mix_probability: 0.6
+  transition_probability: 0.2
+  clips_per_file: 5
+  gain_jitter_db: 6
+
+fsm:
+  onset_threshold: 0.5
+  offset_threshold: 0.35
+  onset_frames: 3
+  hangover_frames: 10
+  min_speech_frames: 5
+
+paths:
+  drive_root: /content/drive/MyDrive/vad-from-scratch
+  speech_dir: /content/drive/MyDrive/vad-from-scratch/data/speech
+  noise_dir: /content/drive/MyDrive/vad-from-scratch/data/noise
+  eval_dir: /content/drive/MyDrive/vad-from-scratch/data/eval
+  checkpoint_dir: /content/drive/MyDrive/vad-from-scratch/checkpoints
