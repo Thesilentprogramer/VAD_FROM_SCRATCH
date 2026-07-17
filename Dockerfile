@@ -8,6 +8,7 @@ ENV PYTHONUNBUFFERED=1
 ENV PORT=7860
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
     ffmpeg \
     libsndfile1 \
     git \
