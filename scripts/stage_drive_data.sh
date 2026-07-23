@@ -10,28 +10,39 @@ TMP="${TMPDIR:-/tmp}/vad_stage"
 mkdir -p "$TMP"
 cd "$TMP"
 
+download() {
+  local url="$1" out="$2"
+  if command -v wget >/dev/null 2>&1; then
+    wget -c "$url" -O "$out"
+  else
+    curl -L --retry 3 -C - -o "$out" "$url"
+  fi
+}
+
 if [[ ! -d "$ROOT/data/speech/LibriSpeech" ]]; then
   echo "Downloading LibriSpeech train-clean-100…"
-  wget -c https://www.openslr.org/resources/12/train-clean-100.tar.gz
+  download https://www.openslr.org/resources/12/train-clean-100.tar.gz train-clean-100.tar.gz
   tar -xzf train-clean-100.tar.gz -C "$ROOT/data/speech"
 fi
 
 if [[ ! -d "$ROOT/data/noise/musan" ]]; then
   echo "Downloading MUSAN…"
-  wget -c https://www.openslr.org/resources/17/musan.tar.gz
+  download https://www.openslr.org/resources/17/musan.tar.gz musan.tar.gz
   tar -xzf musan.tar.gz -C "$ROOT/data/noise" musan/noise/ musan/music/
 fi
 
 if [[ ! -d "$ROOT/data/noise/ESC-50-master" ]]; then
   echo "Downloading ESC-50…"
-  wget -c https://github.com/karolpiczak/ESC-50/archive/master.zip -O esc50.zip
+  download https://github.com/karolpiczak/ESC-50/archive/master.zip esc50.zip
   unzip -q esc50.zip -d "$ROOT/data/noise"
 fi
 
-if [[ ! -d "$ROOT/data/eval/LibriParty" ]] && [[ ! -d "$ROOT/data/eval" ]]; then
-  echo "Downloading LibriParty…"
-  wget -c "https://www.dropbox.com/s/ns63xdwmo1agj3r/LibriParty.tar.gz?dl=1" -O LibriParty.tar.gz || true
+# LibriParty is optional (V3 eval); skip quietly if Dropbox link fails
+if [[ ! -d "$ROOT/data/eval/LibriParty" ]]; then
+  echo "Downloading LibriParty (optional)…"
+  download "https://www.dropbox.com/s/ns63xdwmo1agj3r/LibriParty.tar.gz?dl=1" LibriParty.tar.gz || true
   if [[ -f LibriParty.tar.gz ]]; then
+    mkdir -p "$ROOT/data/eval"
     tar -xzf LibriParty.tar.gz -C "$ROOT/data/eval" || true
   fi
 fi
